@@ -61,7 +61,8 @@ def get_attachment_quota():
     {"subscription": true, "used": 37, "limit": 100, "free": 63}
 
     Uploading needs a subscription - the attachment subscription of the Spritmonitor app for iOS
-    or Android, or a Silver or Gold supporter subscription on the website.
+    or Android, or a Silver or Gold supporter subscription on the website, offered in the
+    profile settings: https://www.spritmonitor.de/en/my_account/profile.html
     """
     return connect_to_sm_rest(f"{SM_API_URL}/attachmentquota.json").json()
 
