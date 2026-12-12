@@ -16,27 +16,8 @@ Individual API features have folders where you can find examples of usage.
 | [List_Vehicle_Statistics](List_Vehicle_Statistics) | Consumption per month, cost distribution, expenses and refunds, driven distance and the consumption details of a tank - the data a custom dashboard is built from |
 | [Add_Fuel_Entry](Add_Fuel_Entry) | Adding a fuel up, including the driving conditions it was made under |
 | [Manage_Expense_Entries](Manage_Expense_Entries) | Adding, updating and deleting an expense, including recurring ones |
-
-## Error handling
-
-Requests that add, update or delete an entry answer with HTTP status **200 even when the entry was
-rejected**. The outcome is reported in the response body instead:
-
-```json
-{"errors": 1, "errormessages": {"quantity": {"isEmpty": "Value is required and can't be empty"}}}
-```
-
-`errors` is `0` when an update or delete went through. Adding a fuel up or an expense answers
-`{"id": 68820966}` on success instead, with the id of the new entry and no `errors` field. A
-script that only looks at the HTTP status code will mistake a rejected entry for a stored one,
-which is why every sample here passes its answer through `check_for_errors()` before using it. Keep that check when you build on this code.
-
-## Safe retries
-
-A request that times out may still have stored the entry. Adding a fuel up or an expense accepts
-an optional `clientid`: 32 hexadecimal digits your script generates once per entry (for example
-`uuid.uuid4().hex` in Python). Send the same `clientid` again when you retry, and the entry is
-stored only once. [Add_Fuel_Entry](Add_Fuel_Entry) shows it.
+| [Manage_Reminders](Manage_Reminders) | Adding a reminder by date or odometer, updating it, marking it as done and deleting it |
+| [List_Stations](List_Stations) | The user's gas stations and charging points, with the numeric country id that adding a fuel up expects |
 
 ## Prerequisites
 
@@ -70,6 +51,28 @@ You can install the package as follows:
 ```bash
 pip install requests
 ```
+
+## Error handling
+
+Requests that add, update or delete an entry answer with HTTP status **200 even when the entry was
+rejected**. The outcome is reported in the response body instead:
+
+```json
+{"errors": 1, "errormessages": {"quantity": {"isEmpty": "Value is required and can't be empty"}}}
+```
+
+`errors` is `0` when an update or delete went through, and when a reminder was added. Adding a
+fuel up or an expense answers `{"id": 68820966}` on success instead, with the id of the new entry
+and no `errors` field. A script that only looks at the HTTP status code will mistake a rejected
+entry for a stored one, which is why every sample here passes its answer through
+`check_for_errors()` before using it. Keep that check when you build on this code.
+
+## Safe retries
+
+A request that times out may still have stored the entry. Adding a fuel up, an expense or a
+reminder accepts an optional `clientid`: 32 hexadecimal digits your script generates once per
+entry (for example `uuid.uuid4().hex` in Python). Send the same `clientid` again when you retry,
+and the entry is stored only once. [Add_Fuel_Entry](Add_Fuel_Entry) shows it.
 
 ## Support
 
