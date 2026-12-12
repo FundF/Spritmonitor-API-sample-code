@@ -18,7 +18,7 @@ Individual API features have folders where you can find examples of usage.
 | [Manage_Expense_Entries](Manage_Expense_Entries) | Adding, updating and deleting an expense, including recurring ones |
 | [Manage_Reminders](Manage_Reminders) | Adding a reminder by date or odometer, updating it, marking it as done and deleting it |
 | [List_Stations](List_Stations) | The user's gas stations and charging points, with the numeric country id that adding a fuel up expects |
-| [Manage_Attachments](Manage_Attachments) | Uploading a receipt to an expense, listing, downloading and deleting it, and checking the attachment quota. Uploading needs a subscription |
+| [Manage_Attachments](Manage_Attachments) | Uploading a receipt to an expense, listing, downloading and deleting it, and checking the attachment quota. Uploading needs a subscription, see the [profile settings](https://www.spritmonitor.de/en/my_account/profile.html) |
 
 ## Prerequisites
 

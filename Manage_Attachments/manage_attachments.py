@@ -1,3 +1,12 @@
+"""
+Attachments: receipts and other documents on fuel ups and expenses.
+
+Uploading needs an active subscription - the attachment subscription of the Spritmonitor app for
+iOS or Android, or a Silver or Gold supporter subscription on the website, offered in the profile
+settings: https://www.spritmonitor.de/en/my_account/profile.html
+Downloading and deleting work without one. get_attachment_quota() tells whether an upload will be
+accepted.
+"""
 import requests
 import os
 import sys
@@ -74,7 +83,8 @@ def upload_attachment(vehicle, entry_kind, entry, filename, content):
     filename    File name; its extension decides the type: .jpg, .jpeg, .png or .pdf
     content     The file's bytes, at most 2 MB
 
-    One file per request, at most 2 per entry. Returns the id of the stored attachment.
+    One file per request, at most 2 per entry. Needs a subscription with free places, see
+    get_attachment_quota(). Returns the id of the stored attachment.
     """
 
     if vehicle == 0:
