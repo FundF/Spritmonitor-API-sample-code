@@ -1,6 +1,7 @@
 import requests
 import os
 import json
+import uuid
 import datetime
 from urllib.parse import quote
 
@@ -38,9 +39,10 @@ def connect_to_sm_rest(url):
 def check_for_errors(result):
     """
     Spritmonitor answers with HTTP status 200 even when a request was rejected. Requests that add,
-    update or delete an entry report the outcome in the response body instead: "errors" is 0 when
-    the entry was stored, otherwise it holds the number of rejected fields and "errormessages"
-    describes them. Looking at the status code alone would mistake a rejected entry for a stored
+    update or delete an entry report the outcome in the response body instead: a rejected request
+    answers with "errors", the number of problems, and "errormessages" describing them. An update
+    or delete that went through answers "errors": 0, a stored expense {"id": ...} without an
+    "errors" field. Looking at the status code alone would mistake a rejected entry for a stored
     one, so always check the body as well.
     """
     if isinstance(result, dict) and result.get("errors"):
@@ -62,8 +64,7 @@ def add_expense_entry(vehicle, date, costtype, price, currency, odometer, note, 
     note            Free text note for the expense
     repeatinterval  Repeat interval in months for a recurring expense, 0 for a one-off expense
 
-    Note that the answer only reports whether the entry was stored - it does not contain the id of
-    the created entry. Read the entry back from the list to learn its id, see find_expense_entry().
+    Returns the id of the stored expense, which updating and deleting it need.
     """
 
     if vehicle == 0:
@@ -71,8 +72,11 @@ def add_expense_entry(vehicle, date, costtype, price, currency, odometer, note, 
 
     url = (f"{SM_API_URL}/vehicle/{vehicle}/costnote.json?date={date}&costtype={costtype}"
            f"&price={price}&currencyid={currency}&odometer={odometer}&note={quote(note)}"
-           f"&repeatinterval={repeatinterval}")
-    return connect_to_sm_rest(url)
+           f"&repeatinterval={repeatinterval}"
+           # Makes a retry of this request safe: an expense with the same clientid is stored only once
+           f"&clientid={uuid.uuid4().hex}")
+    # A stored expense answers {"id": <id of the new entry>}
+    return connect_to_sm_rest(url)["id"]
 
 def update_expense_entry(vehicle, costnote, **values):
     """
@@ -101,17 +105,6 @@ def delete_expense_entry(vehicle, costnote):
     url = f"{SM_API_URL}/vehicle/{vehicle}/costnote/{costnote}.delete"
     return connect_to_sm_rest(url)
 
-def find_expense_entry(vehicle, date, note):
-    """
-    Look up an expense entry by its date and note, to get hold of the id that adding an entry does
-    not return. Returns None if there is no such entry.
-    """
-    url = f"{SM_API_URL}/vehicle/{vehicle}/costsnotes.json?limit=50"
-    for entry in connect_to_sm_rest(url):
-        if entry['date'] == date and entry['note'] == note:
-            return entry
-    return None
-
 def main():
     vehicle_Id = 0  # set vehicle ID!
 
@@ -122,24 +115,18 @@ def main():
     odometer = 123456
     note = "Sample entry created by the Spritmonitor API sample code"
 
-    # add a one-off expense
-    add_expense_entry(vehicle_Id, date, costtype, price, currencyId, odometer, note)
-    print("Expense entry added")
-
-    # adding does not return the id, so read the entry back to get it
-    entry = find_expense_entry(vehicle_Id, date, note)
-    if entry is None:
-        raise Exception("The entry that was just added could not be found")
-    print(json.dumps(entry, indent=4, sort_keys=True))
+    # add a one-off expense; the answer carries the id of the new entry
+    costnote_Id = add_expense_entry(vehicle_Id, date, costtype, price, currencyId, odometer, note)
+    print(f"Expense entry {costnote_Id} added")
 
     # turn it into an expense that repeats every 12 months and correct its price. All other
     # values of the entry stay as they are.
-    update_expense_entry(vehicle_Id, entry['id'], price=99.9, repeatinterval=12)
+    update_expense_entry(vehicle_Id, costnote_Id, price=99.9, repeatinterval=12)
     print("Expense entry updated")
 
     # remove it again, so that running this sample leaves no data behind. Comment this out if you
     # want to keep the entry.
-    delete_expense_entry(vehicle_Id, entry['id'])
+    delete_expense_entry(vehicle_Id, costnote_Id)
     print("Expense entry deleted")
 
 if __name__ == "__main__":
