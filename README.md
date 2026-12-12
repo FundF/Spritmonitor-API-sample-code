@@ -26,9 +26,17 @@ rejected**. The outcome is reported in the response body instead:
 {"errors": 1, "errormessages": {"quantity": {"isEmpty": "Value is required and can't be empty"}}}
 ```
 
-`errors` is `0` when the entry was stored. A script that only looks at the HTTP status code will
-mistake a rejected entry for a stored one, which is why every sample here passes its answer through
-`check_for_errors()` before using it. Keep that check when you build on this code.
+`errors` is `0` when an update or delete went through. Adding a fuel up or an expense answers
+`{"id": 68820966}` on success instead, with the id of the new entry and no `errors` field. A
+script that only looks at the HTTP status code will mistake a rejected entry for a stored one,
+which is why every sample here passes its answer through `check_for_errors()` before using it. Keep that check when you build on this code.
+
+## Safe retries
+
+A request that times out may still have stored the entry. Adding a fuel up or an expense accepts
+an optional `clientid`: 32 hexadecimal digits your script generates once per entry (for example
+`uuid.uuid4().hex` in Python). Send the same `clientid` again when you retry, and the entry is
+stored only once. [Add_Fuel_Entry](Add_Fuel_Entry) shows it.
 
 ## Prerequisites
 
